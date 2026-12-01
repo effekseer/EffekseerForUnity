@@ -1,0 +1,6 @@
+{
+    "name": "Effekseer.PostProcessing.Tests",
+    "references": ["Effekseer", "EffekseerEditor", "Effekseer.PostProcessing", "Unity.Postprocessing.Runtime"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

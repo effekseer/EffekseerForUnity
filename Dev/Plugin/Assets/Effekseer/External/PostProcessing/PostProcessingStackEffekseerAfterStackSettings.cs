@@ -8,6 +8,10 @@ using UnityEngine.Rendering.PostProcessing;
 [PostProcess(typeof(PostProcessingStackEffekseerRendererAfterStack), PostProcessEvent.AfterStack, "Effekseer/RenderingAfterStack")]
 public sealed class PostProcessingStackEffekseerAfterStackSettings : PostProcessEffectSettings
 {
+	public override bool IsEnabledAndSupported(PostProcessRenderContext context)
+	{
+		return base.IsEnabledAndSupported(context) && Effekseer.EffekseerSettings.Instance.renderAsPostProcessingStack;
+	}
 }
 
 #endif
