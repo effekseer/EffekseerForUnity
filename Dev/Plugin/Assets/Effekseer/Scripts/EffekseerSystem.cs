@@ -453,7 +453,7 @@ namespace Effekseer
 #if UNITY_2017_4_OR_NEWER
 				case GraphicsDeviceType.Switch:
 #endif
-#if UNITY_6000_0_OR_NEWER
+#if UNITY_SWITCH2
 				case GraphicsDeviceType.Switch2:
 #endif
 					reversedDepth = true;
