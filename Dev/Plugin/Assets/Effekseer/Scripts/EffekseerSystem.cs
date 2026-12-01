@@ -215,11 +215,22 @@ namespace Effekseer
 
 		private static CachedSoundContainer cachedSounds = new CachedSoundContainer();
 
-		static Vector3 lightDirection = new Vector3(1, 1, -1);
+		static readonly Vector3 defaultLightDirection = new Vector3(1, 1, -1);
+		static readonly Color defaultLightAmbientColor = new Color(40.0f / 255.0f, 40.0f / 255.0f, 40.0f / 255.0f);
 
-		static Color lightColor = new Color(255.0f / 255.0f, 255.0f / 255.0f, 255.0f / 255.0f);
+		static Vector3 lightDirection = defaultLightDirection;
+		static Color lightColor = Color.white;
+		static Color lightAmbientColor = defaultLightAmbientColor;
 
-		static Color lightAmbientColor = new Color(40.0f / 255.0f, 40.0f / 255.0f, 40.0f / 255.0f);
+#if UNITY_EDITOR && UNITY_2019_3_OR_NEWER
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		static void ResetLighting()
+		{
+			lightDirection = defaultLightDirection;
+			lightColor = Color.white;
+			lightAmbientColor = defaultLightAmbientColor;
+		}
+#endif
 
 		static Texture2D normalTexture = null;
 
