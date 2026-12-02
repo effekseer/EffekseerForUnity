@@ -32,12 +32,10 @@ namespace Effekseer.Internal
 				fakeShader = EffekseerDependentAssets.Instance.fakeMaterial;
 #endif
 
-#if UNITY_EDITOR || UNITY_PS4
-				if (fakeShader != null)
+				if (fakeShader != null && fakeShader.isSupported)
 				{
-					fakeMaterial = new Material(EffekseerDependentAssets.Instance.fakeMaterial);
+					fakeMaterial = new Material(fakeShader);
 				}
-#endif
 			}
 
 			public override void ResetParameters(bool enableDistortion, bool enableDepth, RenderTargetProperty renderTargetProperty,
@@ -73,6 +71,16 @@ namespace Effekseer.Internal
 			public override void Dispose()
 			{
 				base.Dispose();
+				if (fakeMaterial != null)
+				{
+#if UNITY_EDITOR
+					if (!Application.isPlaying)
+						UnityEngine.Object.DestroyImmediate(fakeMaterial);
+					else
+#endif
+						UnityEngine.Object.Destroy(fakeMaterial);
+					fakeMaterial = null;
+				}
 			}
 
 			public void AssignExternalCommandBuffer(CommandBuffer commandBuffer)
@@ -185,10 +193,6 @@ namespace Effekseer.Internal
 				CommandBuffer = path.commandBuffer,
 				Background = path.renderTexture,
 				Depth = path.depthTexture,
-				TargetCommitMaterial = input.RenderTargetProperty == null && (path.renderTexture != null || path.depthTexture != null)
-					? path.fakeMaterial
-					: null,
-				IsNativeRenderer = true,
 				Camera = input.Camera,
 				HasVisibleEffects = (allEffectMask & cameraMask) != 0,
 			};
@@ -205,6 +209,12 @@ namespace Effekseer.Internal
 			var callback = phase == EffekseerRenderPhase.Back
 				? Plugin.EffekseerGetRenderBackFunc()
 				: Plugin.EffekseerGetRenderFrontFunc();
+			// XR-WA-NATIVE-TARGET-COMMIT: Commit the render target and viewport before the plugin event.
+			// プラグインイベントの前に描画先とビューポートを確定する。
+			if (path.fakeMaterial != null)
+			{
+				commandBuffer.DrawProcedural(Matrix4x4.identity, path.fakeMaterial, 0, MeshTopology.Triangles, 3, 1, null);
+			}
 			commandBuffer.IssuePluginEvent(callback, path.renderId);
 		}
 
