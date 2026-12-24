@@ -596,6 +596,14 @@ extern "C"
 		}
 	}
 
+	UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API EffekseerSetViewerPositionEnabled(int renderId, int32_t enabled)
+	{
+		if (renderId >= 0 && renderId < MAX_RENDER_PATH)
+		{
+			renderSettings[renderId].updateViewerPosition = enabled != 0;
+		}
+	}
+
 	UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API EffekseerSetRenderTargetProperty(int renderId,
 																					 Effekseer::Backend::TextureFormatType renderTarget,
 																					 Effekseer::Backend::TextureFormatType depthTarget,

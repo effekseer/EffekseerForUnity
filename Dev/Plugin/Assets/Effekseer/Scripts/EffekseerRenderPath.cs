@@ -267,6 +267,11 @@ namespace Effekseer.Internal
 			path.Update();
 			path.LifeTime = 60;
 			Plugin.EffekseerSetRenderingCameraCullingMask(path.renderId, cameraMask);
+#if UNITY_EDITOR
+			// LOD is shared by all views. Keep preview cameras from overriding the active view.
+			var viewerType = Application.isPlaying ? CameraType.Game : CameraType.SceneView;
+			Plugin.EffekseerSetViewerPositionEnabled(path.renderId, camera.cameraType == viewerType ? 1 : 0);
+#endif
 		}
 
 		public void OnPostRender(Camera camera)

@@ -109,6 +109,7 @@ struct RenderSettings
 {
 	int32_t id = 0;
 	int32_t cameraCullingMask = 1;
+	bool updateViewerPosition = true;
 	Effekseer::Matrix44 cameraMatrix;
 	Effekseer::Matrix44 projectionMatrix;
 	bool renderIntoTexture = false;
