@@ -596,11 +596,12 @@ extern "C"
 		}
 	}
 
-	UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API EffekseerSetViewerPositionEnabled(int renderId, int32_t enabled)
+	UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API EffekseerSetViewerPosition(int32_t layerMask, float x, float y, float z)
 	{
-		if (renderId >= 0 && renderId < MAX_RENDER_PATH)
+		auto manager = MultiThreadedEffekseerManager::GetInstance();
+		if (manager != nullptr)
 		{
-			renderSettings[renderId].updateViewerPosition = enabled != 0;
+			manager->SetViewerPosition(static_cast<uint32_t>(layerMask), x, y, z);
 		}
 	}
 
@@ -833,6 +834,19 @@ void MultiThreadedEffekseerManager::Apply()
 
 			::Effekseer::RefPtr<::Effekseer::Effect>::Unpin(cmd.Play.EffectPtr);
 		}
+		else if (cmd.Type == CommandType::SetViewerPosition)
+		{
+			const auto& position = cmd.Viewer.Position;
+			for (int32_t layer = 0; layer < Effekseer::Manager::LayerCount; layer++)
+			{
+				if ((cmd.Viewer.LayerMask & (1u << layer)) != 0)
+				{
+					auto parameter = manager_->GetLayerParameter(layer);
+					parameter.ViewerPosition = {position[0], position[1], position[2]};
+					manager_->SetLayerParameter(layer, parameter);
+				}
+			}
+		}
 		else if (cmd.Type == CommandType::SetTimeScaleByGroup)
 		{
 			manager_->SetTimeScaleByGroup(cmd.SetTimeScaleByGroup.GroupMask, cmd.SetTimeScaleByGroup.TimeScale);
@@ -961,6 +975,15 @@ void MultiThreadedEffekseerManager::Update(float deltaFrame)
 	Command cmd;
 	cmd.Type = CommandType::Update;
 	cmd.Update.DeltaFrame = deltaFrame;
+	PushCommand(cmd);
+}
+
+void MultiThreadedEffekseerManager::SetViewerPosition(uint32_t layerMask, float x, float y, float z)
+{
+	Command cmd{};
+	cmd.Type = CommandType::SetViewerPosition;
+	cmd.Viewer.LayerMask = layerMask;
+	cmd.Viewer.Position = {x, y, z};
 	PushCommand(cmd);
 }
 

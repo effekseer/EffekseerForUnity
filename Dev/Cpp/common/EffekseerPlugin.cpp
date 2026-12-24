@@ -252,25 +252,6 @@ UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API OnGraphicsDeviceEvent(UnityGfxDe
 		break;
 	}
 }
-
-static void UpdateLayerViewerPositions(const Effekseer::ManagerRef& effectManager, const RenderSettings& settings, const Effekseer::Vector3D& cameraPosition)
-{
-	if (!settings.updateViewerPosition)
-	{
-		return;
-	}
-
-	const auto mask = static_cast<uint32_t>(settings.cameraCullingMask);
-	for (int32_t layer = 0; layer < Effekseer::Manager::LayerCount; layer++)
-	{
-		if ((mask & (1u << layer)) != 0)
-		{
-			auto parameter = effectManager->GetLayerParameter(layer);
-			parameter.ViewerPosition = cameraPosition;
-			effectManager->SetLayerParameter(layer, parameter);
-		}
-	}
-}
 } // namespace EffekseerPlugin
 
 using namespace EffekseerPlugin;
@@ -486,8 +467,6 @@ extern "C"
 
 		g_EffekseerRenderer->SetCameraParameter(cameraFrontDirection, cameraPosition);
 
-		UpdateLayerViewerPositions(manager->GetManager(), settings, cameraPosition);
-
 		// Specify textures
 		if (g_graphics != nullptr)
 		{
@@ -599,8 +578,6 @@ extern "C"
 		::Effekseer::Vector3D cameraPosition;
 		::Effekseer::Vector3D cameraFrontDirection;
 		CalculateCameraDirectionAndPosition(cameraMatrix, cameraFrontDirection, cameraPosition);
-
-		UpdateLayerViewerPositions(manager->GetManager(), settings, cameraPosition);
 
 		// Need not to assgin matrixes. Because these were assigned in EffekseerRenderBack
 		Effekseer::Manager::DrawParameter drawParameter;
@@ -741,8 +718,6 @@ extern "C"
 		::Effekseer::Vector3D cameraPosition;
 		::Effekseer::Vector3D cameraFrontDirection;
 		CalculateCameraDirectionAndPosition(cameraPositionMatrix, cameraFrontDirection, cameraPosition);
-
-		UpdateLayerViewerPositions(manager->GetManager(), settings, cameraPosition);
 
 		g_EffekseerRenderer->SetCameraParameter(cameraFrontDirection, cameraPosition);
 

@@ -263,10 +263,8 @@ namespace Effekseer
 		[DllImport(pluginName)]
 		public static extern void EffekseerSetRenderingCameraCullingMask(int renderId, int cullingMask);
 
-#if UNITY_EDITOR
 		[DllImport(pluginName)]
-		public static extern void EffekseerSetViewerPositionEnabled(int renderId, int enabled);
-#endif
+		public static extern void EffekseerSetViewerPosition(int layerMask, float x, float y, float z);
 
 		[DllImport(pluginName)]
 		public static extern void EffekseerSetRenderTargetProperty(int renderId,

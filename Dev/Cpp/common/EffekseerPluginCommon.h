@@ -109,7 +109,6 @@ struct RenderSettings
 {
 	int32_t id = 0;
 	int32_t cameraCullingMask = 1;
-	bool updateViewerPosition = true;
 	Effekseer::Matrix44 cameraMatrix;
 	Effekseer::Matrix44 projectionMatrix;
 	bool renderIntoTexture = false;
@@ -189,6 +188,7 @@ private:
 	{
 		Update,
 		Play,
+		SetViewerPosition,
 		SetTimeScaleByGroup,
 		StopAllEffects,
 		SetPausedToAllEffects,
@@ -233,6 +233,12 @@ private:
 			{
 				float DeltaFrame;
 			} Update;
+
+			struct
+			{
+				uint32_t LayerMask;
+				std::array<float, 3> Position;
+			} Viewer;
 
 			struct
 			{
@@ -309,6 +315,7 @@ public:
 	~MultiThreadedEffekseerManager();
 	void Apply();
 	void Update(float deltaFrame);
+	void SetViewerPosition(uint32_t layerMask, float x, float y, float z);
 	void StopAllEffects();
 	void SetPausedToAllEffects(bool paused);
 	void UpdateHandle(int handle, float deltaFrame);

@@ -270,8 +270,14 @@ namespace Effekseer.Internal
 #if UNITY_EDITOR
 			// LOD is shared by all views. Keep preview cameras from overriding the active view.
 			var viewerType = Application.isPlaying ? CameraType.Game : CameraType.SceneView;
-			Plugin.EffekseerSetViewerPositionEnabled(path.renderId, camera.cameraType == viewerType ? 1 : 0);
+			if (camera.cameraType != viewerType)
+			{
+				return;
+			}
 #endif
+			// Queue the mask and position together for the next simulation update.
+			var position = camera.cameraToWorldMatrix.GetColumn(3);
+			Plugin.EffekseerSetViewerPosition(cameraMask, position.x, position.y, position.z);
 		}
 
 		public void OnPostRender(Camera camera)
