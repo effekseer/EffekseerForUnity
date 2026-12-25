@@ -264,6 +264,9 @@ namespace Effekseer
 		public static extern void EffekseerSetRenderingCameraCullingMask(int renderId, int cullingMask);
 
 		[DllImport(pluginName)]
+		public static extern void EffekseerSetViewerPosition(int layerMask, float x, float y, float z);
+
+		[DllImport(pluginName)]
 		public static extern void EffekseerSetRenderTargetProperty(int renderId,
 																				   TextureFormatType renderTarget,
 																				   TextureFormatType depthTarget,

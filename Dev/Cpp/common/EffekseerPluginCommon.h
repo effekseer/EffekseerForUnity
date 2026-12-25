@@ -188,6 +188,7 @@ private:
 	{
 		Update,
 		Play,
+		SetViewerPosition,
 		SetTimeScaleByGroup,
 		StopAllEffects,
 		SetPausedToAllEffects,
@@ -232,6 +233,12 @@ private:
 			{
 				float DeltaFrame;
 			} Update;
+
+			struct
+			{
+				uint32_t LayerMask;
+				std::array<float, 3> Position;
+			} Viewer;
 
 			struct
 			{
@@ -308,6 +315,7 @@ public:
 	~MultiThreadedEffekseerManager();
 	void Apply();
 	void Update(float deltaFrame);
+	void SetViewerPosition(uint32_t layerMask, float x, float y, float z);
 	void StopAllEffects();
 	void SetPausedToAllEffects(bool paused);
 	void UpdateHandle(int handle, float deltaFrame);
